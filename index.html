@@ -19,7 +19,7 @@ h1{text-align:center;font-size:1.3rem;color:var(--accent);margin:0 0 4px}
 .btn-level.active-bt{border-color:var(--accent-bt);background:#1b3323;color:#81c784}
 .btn-level.active-mt{border-color:var(--accent-mt);background:#3b2814;color:#ffb74d}
 .subnav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
-.subnav button{flex:1;min-width:100px;padding:8px;background:#0d131f;border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:500}
+.subnav button{flex:1;min-width:95px;padding:8px;background:#0d131f;border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:500}
 .subnav button.on{background:var(--accent);color:#000;font-weight:bold}
 .pj{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px}
@@ -49,7 +49,7 @@ input,select{width:100%;padding:10px;border-radius:6px;border:1px solid var(--bo
 <div class="card fo"><b>Marco normativo de referencia.</b> RIC N°01 Empalmes · N°02 Tableros · N°03 Alimentadores y demanda · N°04 Conductores, materiales y canalizaciones · N°05 Protección contra tensiones peligrosas y descargas · N°06 Puesta a tierra y enlace equipotencial · N°18 Presentación de proyectos (memoria de cálculo, caídas de tensión y diseño de tierra) · N°19 Puesta en servicio.<br><br><b>Alcance y límites.</b> Herramienta de apoyo al diseño. Las ampacidades, factores de corrección y límites provienen de tablas referenciales (IEC 60364-5-52) y deben contrastarse con la edición vigente del pliego aplicable. Los valores de resistencia de tierra y la malla MT requieren medición en terreno y validación de un profesional habilitado ante la SEC. No reemplaza el proyecto firmado ni la declaración TE.</div>
 </div>
 <script>
-const STD=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300],INOM=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250];
+const STD=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300],INOM=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630];
 const AMP={PVC:{B1:{2:[15.5,21,28,36,50,68,89,110,134,171,207,239],3:[13.5,18,24,31,42,56,73,89,108,136,164,188]},C:{2:[19.5,27,36,46,63,85,112,138,168,213,258,299],3:[17.5,24,32,41,57,76,96,119,144,184,223,259]}},
 XLPE:{B1:{2:[19,26,35,45,61,81,106,131,158,200,241,278],3:[17,23,31,40,54,73,95,117,141,179,216,249]},C:{2:[24,33,45,58,80,107,138,171,209,269,328,382],3:[22,30,40,52,71,96,119,147,179,229,278,322]}}};
 const KT={PVC:[[25,1.03],[30,1],[35,.94],[40,.87],[45,.79],[50,.71],[55,.61],[60,.5]],XLPE:[[25,1.02],[30,1],[35,.96],[40,.91],[45,.87],[50,.82],[55,.76],[60,.71]]};
@@ -58,30 +58,36 @@ const kt=(a,T)=>{const e=KT[a].find(x=>x[0]>=T);return e?e[1]:0};
 const CAB=[['ais','Aislación',[['PVC','PVC 70 °C'],['XLPE','XLPE / EVA 90 °C (libre de halógenos)']]],['met','Método de instalación',[['B1','B1 · tubo embutido en muro'],['C','C · sobre muro / bandeja']]],['Ta','Temperatura ambiente (°C)',30],['ng','Circuitos agrupados',1],['lim','Caída de tensión máx. (%)',3],['icc','Icc en el tablero (kA)',3],['tcc','Tiempo de despeje (s)',.1]];
 const TABS=[
 ['c','Circuito BT','Circuito de alumbrado, enchufes o fuerza',[['tipo','Tipo de circuito',['Alumbrado','Enchufes','Fuerza']],['sis','Sistema',[['220','Monofásico 220 V'],['380','Trifásico 380 V']]],['P','Potencia (W)',1500],['cos','cos φ',.95],['L','Longitud (m)',25],...CAB]],
+['a','Alimentador','Alimentador / Subalimentador (RIC N°03 / N°04)',[['tipo','Tipo de línea',[['4','Alimentador principal (mín. 4 mm²)'],['2.5','Subalimentador (mín. 2,5 mm²)']]],['sis','Sistema',[['380','Trifásico 380 V'],['220','Monofásico 220 V']]],['P','Demanda máxima (kW)',15],['cos','cos φ',.92],['nl','Cargas no lineales (armónicos)',[['0','No (neutro estándar)'],['1','Sí (neutro +50% según RIC N°04)']]],['par','Conductores por fase',[['1','1 conductor por fase'],['2','2 en paralelo (≥50 mm²)'],['3','3 en paralelo (≥50 mm²)']]],['L','Longitud (m)',30],...CAB]],
 ['m','Motor','Alimentación de motor (RIC N°03 / N°04)',[['sis','Sistema',[['380','Trifásico 380 V'],['220','Monofásico 220 V']]],['Pm','Potencia en el eje',5],['u','Unidad',['kW','HP']],['eta','Rendimiento η',.88],['cos','cos φ',.85],['arr','Tipo de partida',[['7','Directa (≈7·In)'],['2.5','Estrella-triángulo (≈2,5·In)'],['1.5','Variador / partidor suave (≈1,5·In)']]],['L','Longitud (m)',35],...CAB.map(x=>x[0]=='lim'?['lim','Caída de tensión máx. (%)',5]:x)]],
-['t','Tierra BT','Puesta a tierra y conductor de protección (RIC N°06)',[['rho','Resistividad ρ (Ω·m)',100],['Lb','Largo de barra (m)',1.5],['d','Diámetro de barra (mm)',16],['n','Cantidad de barras',1],['Rmax','R máx. de proyecto (Ω)',20],['Sf','Sección conductor de fase (mm²)',6],['If','Corriente de falla a tierra (A)',1500],['tf','Tiempo de despeje (s)',.2],['Idn','Diferencial IΔn (mA)',30]]],
+['t','Tierra BT','Puesta a tierra y conductor de protección (RIC N°06)',[['tipo_t','Exigencia de proyecto',[['20','Servicio general (≤ 20 Ω)'],['80','Excepción BT ≤ 10 kW (≤ 80 Ω)'],['5','Subestación / red distribución (≤ 5 Ω)']]],['rho','Resistividad ρ (Ω·m)',100],['Lb','Largo de barra (m)',1.5],['d','Diámetro de barra (mm)',16],['n','Cantidad de barras',1],['Sf','Sección conductor de fase (mm²)',6],['If','Corriente de falla a tierra (A)',1500],['tf','Tiempo de despeje (s)',.2],['Idn','Diferencial IΔn (mA)',30]]],
 ['g','Malla MT','Malla de subestación (IEEE Std 80)',[['rho','Resistividad del suelo ρ (Ω·m)',100],['rhos','Resistividad superficial ρs (Ω·m)',3000],['hs','Espesor capa superficial hs (m)',.1],['A','Área de la malla (m²)',200],['L','Conductor enterrado total (m)',250],['h','Profundidad h (m)',.5],['icc','Corriente de falla 3I0 (kA)',10],['sf','Factor de división Sf',.6],['df','Factor de decremento Df',1],['t','Duración de falla (s)',.5],['w','Peso de la persona',[['70','70 kg'],['50','50 kg']]]]],
 ['x','Cable MT/AT','Sección mínima por cortocircuito (adiabático)',[['icc','Icc simétrica (kA)',12],['t','Tiempo de despeje (s)',.5],['k','Material y aislación',[['143','Cu XLPE/EPR (k=143)'],['94','Al XLPE/EPR (k=94)'],['115','Cu PVC (k=115)'],['76','Al PVC (k=76)']]]]]];
 const $=id=>document.getElementById(id),f=(x,d=2)=>(+x).toFixed(d).replace('.',',');
 const st=c=>c?'ok':'bad',nx=s=>STD.find(x=>x>=s)||'>300';
 function g(p){const o={};document.querySelectorAll('[id^="'+p+'_"]').forEach(e=>{const k=e.id.slice(p.length+1);o[k]=e.tagName=='SELECT'?(isNaN(e.value)?e.value:+e.value):parseFloat(e.value)});return o}
-const valid=v=>Object.values(v).every(x=>typeof x=='string'||x>0);
+const valid=v=>Object.values(v).every(x=>typeof x=='string'||x>=0);
 function out(id,rows,note){$('r_'+id).innerHTML='<div class="res">'+rows.map(r=>`<div class="r ${r[2]||''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'</div>'+(note?`<p class="n">${note}</p>`:'')}
 function cable(o){
+ const par=o.par||1;
  const th=o.three,tab=AMP[o.ais][o.met][th?3:2],fk=kt(o.ais,o.Ta),fg=KG[Math.min(Math.max(Math.round(o.ng),1),9)],F=fk*fg;
  if(!F)return{rows:[['Temperatura ambiente','Fuera de tabla (máx. 60 °C)','bad']]};
  const rho=o.ais=='PVC'?.0225:.0241,sn=Math.sqrt(1-o.cos*o.cos),kd=th?Math.sqrt(3):2,V=th?380:220;
- const dv=s=>kd*o.I*o.L*(rho/s*1000*o.cos+.08*sn)/1000;
- const k=o.ais=='PVC'?115:143,sc=o.icc*1000*Math.sqrt(o.tcc)/k;
- const ia=STD.findIndex((s,i)=>i<12&&tab[i]*F>=o.Ic),iv=STD.findIndex(s=>dv(s)/V*100<=o.lim),ic=STD.findIndex(s=>s>=sc),im=STD.indexOf(o.Smin);
+ const I_rama=o.I/par,Ic_rama=o.Ic/par;
+ const dv=s=>kd*I_rama*o.L*(rho/s*1000*o.cos+.08*sn)/1000;
+ const k=o.ais=='PVC'?115:143,sc=(o.icc*1000*Math.sqrt(o.tcc)/k)/par;
+ const ia=STD.findIndex((s,i)=>i<12&&tab[i]*F>=Ic_rama),iv=STD.findIndex(s=>dv(s)/V*100<=o.lim),ic=STD.findIndex(s=>s>=sc),im=STD.indexOf(o.Smin);
  const rows=[['Factores kT × kG',`${f(fk)} × ${f(fg)} = ${f(F,3)}`],['Sección por ampacidad',ia<0?'sin sección en tabla':STD[ia]+' mm²'],['Sección por caída de tensión',iv<0?'—':STD[iv]+' mm²'],['Sección por cortocircuito',f(sc,1)+' mm² mín.'],['Sección mínima normativa',o.Smin+' mm²']];
  if(ia<0||iv<0||ic<0)return{rows:[...rows,['Resultado','Usar conductores en paralelo o mayor sección','bad']]};
- const i=Math.max(ia,iv,ic,im),S=STD[i],Iz=tab[i]*F,dr=dv(S)/V*100;
- rows.push(['Sección adoptada (Cu)',S+' mm²','big ok'],['Iz corregida vs. corriente de diseño',`${f(Iz,1)} A ≥ ${f(o.Ic,1)} A`,st(Iz>=o.Ic)],['Caída de tensión real',`${f(dr)} % (máx. ${f(o.lim,1)} %)`,st(dr<=o.lim)]);
- return{rows,S}}
+ let i=Math.max(ia,iv,ic,im);
+ if(par>1 && STD[i]<50){i=STD.indexOf(50);}
+ const S=STD[i],Iz=tab[i]*F*par,dr=dv(S)/V*100;
+ const labelPar=par>1?`${par} × ${S} mm²`:`${S} mm²`;
+ rows.push(['Sección adoptada (Cu)',labelPar,'big ok'],['Iz total vs. corriente de diseño',`${f(Iz,1)} A ≥ ${f(o.Ic,1)} A`,st(Iz>=o.Ic)],['Caída de tensión real',`${f(dr)} % (máx. ${f(o.lim,1)} %)`,st(dr<=o.lim)]);
+ return{rows,S,par}}
 function calc(){
  let v=g('c');
- if(valid(v)&&v.cos<=1){
+ if(valid(v)&&v.P>0&&v.cos<=1){
   const th=v.sis==380;
   const I=th?v.P/(Math.sqrt(3)*v.sis*v.cos):v.P/(v.sis*v.cos);
   let In;
@@ -102,32 +108,23 @@ function calc(){
    out('c',[
     ['Corriente de servicio Ib',f(I)+' A'],
     ['Protección Disyuntor (curva C)',disyuntorText,''],
-    ['Protección Diferencial (por circuito)',`2x${In} A / 30 mA (RIC N°05)`,`ok`],
+    ['Protección Diferencial (por circuito)',`${th?'4x':'2x'}${In} A / 30 mA (RIC N°05)`,`ok`],
     ...r.rows
    ],`<b>Criterio de diseño (RIC N°10 / N°05):</b> Para ${v.tipo.toLowerCase()}, la carga máxima proyectada no supera el 90% del disyuntor nominal (${capMax90} A máx). Cada circuito debe incluir individualmente su disyuntor y protector diferencial ≤ 30 mA.`);
   }
  }
- v=g('m');if(valid(v)&&v.cos<=1&&v.eta<=1){const th=v.sis==380,P=v.Pm*(v.u=='HP'?745.7:1000),I=th?P/(Math.sqrt(3)*v.sis*v.eta*v.cos):P/(v.sis*v.eta*v.cos),Ic=1.25*I;
-  const r=cable({...v,three:th,I,Ic,Smin:2.5});
-  out('m',[['Corriente nominal In',f(I)+' A'],['Corriente de diseño 1,25·In',f(Ic)+' A'],['Corriente de partida estimada',f(I*v.arr,0)+' A'],['Relé térmico (ajuste)',f(I,1)+' A (clase 10)'],...r.rows],'Protección de cortocircuito: guardamotor o disyuntor curva D/K que no dispare con la partida y proteja al cable según Icc. Confirmar con datos de placa y catálogo del fabricante.')}
- v=g('t');if(valid(v)){const R1=v.rho/(2*Math.PI*v.Lb)*Math.log(4*v.Lb/(v.d/1000)),eu=v.n<2?1:v.n<4?.85:.75,R=R1/(v.n*eu),Ra=50/(v.Idn/1000);
-  const sa=v.If*Math.sqrt(v.tf)/159,stb=v.Sf<=16?v.Sf:v.Sf<=35?16:v.Sf/2,pe=nx(Math.max(sa,stb,6));
-  out('t',[['Resistencia 1 barra',f(R1)+' Ω'],['Resistencia del sistema (estimada)',f(R)+' Ω',''],['R ≤ R máx. de proyecto',`${f(R)} ≤ ${f(v.Rmax,1)} Ω`,st(R<=v.Rmax)],['Ra ≤ 50 V / IΔn (esquema TT)',`${f(R)} ≤ ${f(Ra,0)} Ω`,st(R<=Ra)],['PE por cortocircuito',f(sa,1)+' mm² (k=159)'],['PE por tabla de la sección de fase',f(stb,1)+' mm²'],['Conductor de puesta a tierra',pe+' mm² Cu','big ok']],'Resistencia calculada con factor de utilización 0,85 (2–3 barras) o 0,75 (≥4) y separación ≥ 2 veces el largo. La medición con telurómetro en terreno es obligatoria para la puesta en servicio (RIC N°19).')}
- v=g('g');if(valid(v)){const Rg=v.rho*(1/v.L+1/Math.sqrt(20*v.A)*(1+1/(1+v.h*Math.sqrt(20/v.A)))),Cs=1-.09*(1-v.rho/v.rhos)/(2*v.hs+.09),kk=v.w==70?.157:.116;
-  const Et=(1000+1.5*Cs*v.rhos)*kk/Math.sqrt(v.t),Es=(1000+6*Cs*v.rhos)*kk/Math.sqrt(v.t),Ig=v.icc*1000*v.sf*v.df,G=Ig*Rg,Ac=v.icc*7*Math.sqrt(v.t)*.5067;
-  out('g',[['Resistencia de malla Rg (Sverak)',f(Rg)+' Ω'],['Corriente a tierra Ig',f(Ig,0)+' A'],['GPR = Ig·Rg',f(G,0)+' V'],['Cs',f(Cs,3)],['Tensión de contacto tolerable',f(Et,0)+' V'],['Tensión de paso tolerable',f(Es,0)+' V'],['GPR ≤ tensión de contacto',G<=Et?'Cumple':'Verificar Em y Es',G<=Et?'ok':'wr'],['Conductor de malla (Cu, 1083 °C)',f(Ac,1)+' mm² → '+nx(Math.max(Ac,50))+' mm² adoptado','big ok']],'Si GPR supera la tensión de contacto tolerable, calcular Em y Es con la geometría real (IEEE 80, cap. 16) y comparar con los valores tolerables. Se adopta 50 mm² como mínimo de criterio de proyecto.')}
- v=g('x');if(valid(v)){const S=v.icc*1000*Math.sqrt(v.t)/v.k;out('x',[['Sección mínima teórica',f(S,1)+' mm²'],['Sección normalizada',nx(S)+' mm²','big ok']],'S = Icc·√t / k. Verificar además ampacidad por tipo de instalación y caída de tensión del alimentador.')}
-}
-function show(id){const mt=id=='g'||id=='x';$('btn-bt').className='btn-level '+(mt?'':'active-bt');$('btn-mt').className='btn-level '+(mt?'active-mt':'');$('sub-bt').style.display=mt?'none':'flex';$('sub-mt').style.display=mt?'flex':'none';document.querySelectorAll('.panel').forEach(p=>p.style.display=p.id=='p_'+id?'block':'none');document.querySelectorAll('.subnav button').forEach(b=>b.classList.toggle('on',b.dataset.id==id));try{localStorage.setItem('ric_tab',id)}catch(e){}}
-TABS.forEach(([id,nm,ti,fl])=>{
- const b=document.createElement('button');b.textContent=nm;b.dataset.id=id;b.onclick=()=>show(id);$(id=='g'||id=='x'?'sub-mt':'sub-bt').appendChild(b);
- const fields=fl.map(([k,l,d])=>{const i=id+'_'+k;if(Array.isArray(d))return`<div><label>${l}</label><select id="${i}">${d.map(o=>Array.isArray(o)?`<option value="${o[0]}">${o[1]}</option>`:`<option>${o}</option>`).join('')}</select></div>`;return`<div><label>${l}</label><input id="${i}" type="number" inputmode="decimal" step="any" value="${d}"></div>`}).join('');
- $('panels').insertAdjacentHTML('beforeend',`<div class="card panel" id="p_${id}" style="display:none"><h2>${ti}</h2><div class="g">${fields}</div><div id="r_${id}"></div></div>`)});
-function save(){try{const o={};document.querySelectorAll('input,select').forEach(e=>o[e.id]=e.value);localStorage.setItem('ric_v1',JSON.stringify(o))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('ric_v1')||'{}');for(const k in o){const e=$(k);if(e)e.value=o[k]}}catch(e){}
-document.addEventListener('input',()=>{save();calc()});
-let t0='c';try{t0=localStorage.getItem('ric_tab')||'c'}catch(e){}
-show($('p_'+t0)?t0:'c');calc();
-</script>
-</body>
-</html>
+ v=g('a');
+ if(valid(v)&&v.P>0&&v.cos<=1){
+  const th=v.sis==380,P_w=v.P*1000;
+  const I=th?P_w/(Math.sqrt(3)*v.sis*v.cos):P_w/(v.sis*v.cos);
+  const In=INOM.find(x=>x>=I);
+  if(!In){
+   out('a',[['Corriente de demanda Ib',f(I)+' A'],['Resultado','Supera protecciones estándar (630 A)','bad']]);
+  }else{
+   const r=cable({...v,three:th,I,Ic:In,Smin:v.tipo});
+   const extraRows=[];
+   if(r.S){
+    if(th){
+     const sNeutro=v.nl==1?nx(r.S*1.5):r.S;
+     const labelN=r.par>1?`${r.par} × ${sNeutro} mm²`:`${sNeutro} mm²`;
+     extraRows.push(['Conductor Neutro',labelN+(v.nl==1?' (+50% armónicos)':''),v.nl==1?'wr':'
