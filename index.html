@@ -127,4 +127,54 @@ function calc(){
     if(th){
      const sNeutro=v.nl==1?nx(r.S*1.5):r.S;
      const labelN=r.par>1?`${r.par} × ${sNeutro} mm²`:`${sNeutro} mm²`;
-     extraRows.push(['Conductor Neutro',labelN+(v.nl==1?' (+50% armónicos)':''),v.nl==1?'wr':'
+          extraRows.push(['Conductor Neutro',labelN+(v.nl==1?' (+50% armónicos)':''),v.nl==1?'wr':'']);
+    }
+    if(v.par>1 && r.S==50){
+     extraRows.push(['Regla paralelo (RIC N°04)','Ajustado a 50 mm² mín. por conductor','wr']);
+    }
+   }
+   out('a',[
+    ['Corriente de demanda Ib',f(I)+' A'],
+    ['Protección General In',`${th?'3x':'1x'}${In} A`,''],
+    ...r.rows,
+    ...extraRows
+   ],'<b>Alimentadores (RIC N°03 / N°04):</b> Sección mínima 4 mm² (alimentador) o 2,5 mm² (subalimentador). La caída de tensión máxima admisible es 3% en el alimentador y 5% acumulada hasta el punto más desfavorable. En paralelo se exige ≥50 mm² por conductor.');
+  }
+ }
+ v=g('m');if(valid(v)&&v.Pm>0&&v.cos<=1&&v.eta<=1){const th=v.sis==380,P=v.Pm*(v.u=='HP'?745.7:1000),I=th?P/(Math.sqrt(3)*v.sis*v.eta*v.cos):P/(v.sis*v.eta*v.cos),Ic=1.25*I;
+  const r=cable({...v,three:th,I,Ic,Smin:2.5});
+  out('m',[['Corriente nominal In',f(I)+' A'],['Corriente de diseño 1,25·In',f(Ic)+' A'],['Corriente de partida estimada',f(I*v.arr,0)+' A'],['Relé térmico (ajuste)',f(I,1)+' A (clase 10)'],...r.rows],'Protección de cortocircuito: guardamotor o disyuntor curva D/K que no dispare con la partida y proteja al cable según Icc. Confirmar con datos de placa y catálogo del fabricante.')}
+ v=g('t');if(valid(v)&&v.rho>0&&v.Lb>0){
+  const tf_calc=Math.min(v.tf,0.5);
+  const R1=v.rho/(2*Math.PI*v.Lb)*Math.log(4*v.Lb/(v.d/1000)),eu=v.n<2?1:v.n<4?.85:.75,R=R1/(v.n*eu),Ra=50/(v.Idn/1000);
+  const sa=v.If*Math.sqrt(tf_calc)/159,stb=v.Sf<=16?v.Sf:v.Sf<=35?16:v.Sf/2;
+  const pe=nx(Math.max(sa,stb,6));
+  const condEnterrado=nx(Math.max(sa,25));
+  const Rmax=v.tipo_t;
+  out('t',[
+   ['Resistencia 1 barra',f(R1)+' Ω'],
+   ['Resistencia del sistema (estimada)',f(R)+' Ω',''],
+   ['Cumplimiento límite RIC N°06',`${f(R)} ≤ ${Rmax} Ω`,st(R<=Rmax)],
+   ['Contacto indirecto (Ra ≤ 50V/IΔn)',`${f(R)} ≤ ${f(Ra,0)} Ω`,st(R<=Ra)],
+   ['Diámetro barra (mín. 14 mm)',`${v.d} mm`,st(v.d>=14)],
+   ['Conductor PE protegido (ducto)',pe+' mm² Cu','ok'],
+   ['Conductor desnudo enterrado',condEnterrado+' mm² Cu (mín. 25 mm²)','big ok']
+  ],`<b>Criterio RIC N°06:</b> Tiempo de exposición adiabático topeado a 0,5 s (usado: ${f(tf_calc,2)} s). Todo conductor desnudo enterrado debe ser ≥ 25 mm² Cu. La medición con telurómetro en terreno es obligatoria para la puesta en servicio (RIC N°19).`)}
+ v=g('g');if(valid(v)&&v.A>0&&v.L>0){const Rg=v.rho*(1/v.L+1/Math.sqrt(20*v.A)*(1+1/(1+v.h*Math.sqrt(20/v.A)))),Cs=1-.09*(1-v.rho/v.rhos)/(2*v.hs+.09),kk=v.w==70?.157:.116;
+  const Et=(1000+1.5*Cs*v.rhos)*kk/Math.sqrt(v.t),Es=(1000+6*Cs*v.rhos)*kk/Math.sqrt(v.t),Ig=v.icc*1000*v.sf*v.df,G=Ig*Rg,Ac=v.icc*7*Math.sqrt(v.t)*.5067;
+  out('g',[['Resistencia de malla Rg (Sverak)',f(Rg)+' Ω'],['Corriente a tierra Ig',f(Ig,0)+' A'],['GPR = Ig·Rg',f(G,0)+' V'],['Cs',f(Cs,3)],['Tensión de contacto tolerable',f(Et,0)+' V'],['Tensión de paso tolerable',f(Es,0)+' V'],['GPR ≤ tensión de contacto',G<=Et?'Cumple':'Verificar Em y Es',G<=Et?'ok':'wr'],['Conductor de malla (Cu, 1083 °C)',f(Ac,1)+' mm² → '+nx(Math.max(Ac,50))+' mm² adoptado','big ok']],'Si GPR supera la tensión de contacto tolerable, calcular Em y Es con la geometría real (IEEE 80, cap. 16) y comparar con los valores tolerables. Se adopta 50 mm² como mínimo de criterio de proyecto.')}
+ v=g('x');if(valid(v)&&v.icc>0){const S=v.icc*1000*Math.sqrt(v.t)/v.k;out('x',[['Sección mínima teórica',f(S,1)+' mm²'],['Sección normalizada',nx(S)+' mm²','big ok']],'S = Icc·√t / k. Verificar además ampacidad por tipo de instalación y caída de tensión del alimentador.')}
+}
+function show(id){const mt=id=='g'||id=='x';$('btn-bt').className='btn-level '+(mt?'':'active-bt');$('btn-mt').className='btn-level '+(mt?'active-mt':'');$('sub-bt').style.display=mt?'none':'flex';$('sub-mt').style.display=mt?'flex':'none';document.querySelectorAll('.panel').forEach(p=>p.style.display=p.id=='p_'+id?'block':'none');document.querySelectorAll('.subnav button').forEach(b=>b.classList.toggle('on',b.dataset.id==id));try{localStorage.setItem('ric_tab',id)}catch(e){}}
+TABS.forEach(([id,nm,ti,fl])=>{
+ const b=document.createElement('button');b.textContent=nm;b.dataset.id=id;b.onclick=()=>show(id);$(id=='g'||id=='x'?'sub-mt':'sub-bt').appendChild(b);
+ const fields=fl.map(([k,l,d])=>{const i=id+'_'+k;if(Array.isArray(d))return`<div><label>${l}</label><select id="${i}">${d.map(o=>Array.isArray(o)?`<option value="${o[0]}">${o[1]}</option>`:`<option>${o}</option>`).join('')}</select></div>`;return`<div><label>${l}</label><input id="${i}" type="number" inputmode="decimal" step="any" value="${d}"></div>`}).join('');
+ $('panels').insertAdjacentHTML('beforeend',`<div class="card panel" id="p_${id}" style="display:none"><h2>${ti}</h2><div class="g">${fields}</div><div id="r_${id}"></div></div>`)});
+function save(){try{const o={};document.querySelectorAll('input,select').forEach(e=>o[e.id]=e.value);localStorage.setItem('ric_v2',JSON.stringify(o))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem('ric_v2')||'{}');for(const k in o){const e=$(k);if(e)e.value=o[k]}}catch(e){}
+document.addEventListener('input',()=>{save();calc()});
+let t0='c';try{t0=localStorage.getItem('ric_tab')||'c'}catch(e){}
+show($('p_'+t0)?t0:'c');calc();
+</script>
+</body>
+</html>
